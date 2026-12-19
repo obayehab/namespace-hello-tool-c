@@ -73,7 +73,7 @@ static int run_in_namespace(int flags, const char *new_hostname)
     }
 
     printf("\n  Creating a child in a new namespace...\n");
-    flush(stdout);
+    fflush(stdout);
 
     pid = clone(child_main, stack + STACK_SIZE,
                 flags | SIGCHLD, &args);
