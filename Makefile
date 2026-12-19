@@ -5,13 +5,13 @@ SRCS = main.c ui.c namespace.c
 
 all: $(TARGET)
 
-$(TARGEV): $(SRCS)
+$(TARGET): $(SRCS)
 	$(CC) $(CFLAGS) -o $@ $(SRCS)
 
 run: $(TARGET)
 	sudo ./$(TARGET)
 
 clean:
-	rm -f $(TARGEV)
+	rm -f $(TARGET)
 
 .PHONY: all run clean
