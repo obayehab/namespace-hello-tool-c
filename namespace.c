@@ -5,6 +5,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <signal.h>
+#include <errno.h>
 #include <sys/wait.h>
 #include "namespace.h"
 
@@ -33,10 +34,12 @@ void print_ns_info(const char *label)
     for (i = 0; i < 4; i++) {
         snprintf(path, sizeof(path), "/proc/self/ns/%s", names[i]);
         n = readlink(path, link, sizeof(link) - 1);
-        if (n == -1)
+        if (n == -1) {
+            printf("    %-3s namespace : unavailable\n", names[i]);
             continue;
+        }
         link[n] = '\0';
-        printf("    %s namespace : %s\n", names[i], link);
+        printf("    %-3s namespace : %s\n", names[i], link);
     }
 }
 
@@ -62,6 +65,7 @@ static int run_in_namespace(int flags, const char *new_hostname)
     struct child_args args;
     char *stack;
     pid_t pid;
+    pid_t waited;
     int status;
 
     args.hostname = (flags & CLONE_NEWUTS) ? new_hostname : NULL;
@@ -75,22 +79,41 @@ static int run_in_namespace(int flags, const char *new_hostname)
     printf("\n  Creating a child in a new namespace...\n");
     fflush(stdout);
 
-    pid = clone(child_main, stack + STACK_SIZE,
-                flags | SIGCHLD, &args);
+    pid = clone(child_main, stack + STACK_SIZE, flags | SIGCHLD, &args);
     if (pid == -1) {
-        perror("clone (run with sudo)");
+        perror("clone (make sure the program is run with sudo)");
         free(stack);
         return -1;
     }
 
-    if (waitpid(pid, &status, 0) == -1) {
-        perror("waitpid");
-        free(stack);
-        return -1;
-    }
+    do {
+        waited = waitpid(pid, &status, 0);
+    } while (waited == -1 && errno == EINTR);
 
     free(stack);
-    return 0;
+
+    if (waited == -1) {
+        perror("waitpid");
+        return -1;
+    }
+
+    if (WIFEXITED(status)) {
+        if (WEXITSTATUS(status) == 0)
+            return 0;
+
+        fprintf(stderr, "Child process exited with status %d.\n",
+                WEXITSTATUS(status));
+        return -1;
+    }
+
+    if (WIFSIGNALED(status)) {
+        fprintf(stderr, "Child process was terminated by signal %d.\n",
+                WTERMSIG(status));
+        return -1;
+    }
+
+    fprintf(stderr, "Child process ended unexpectedly.\n");
+    return -1;
 }
 
 int run_uts_demo(void)
