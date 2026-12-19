@@ -1,0 +1,4 @@
+nstool
+*.o
+*.out
+.vscode/
