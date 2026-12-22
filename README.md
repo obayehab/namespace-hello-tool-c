@@ -1,16 +1,4 @@
-<div align="center">
-
-# ⚙️ Namespace Hello Tool
-
-**A hands-on Linux namespaces demo, written in C.**
-
-![Language](https://img.shields.io/badge/C-GNU11-A8B9CC?style=flat-square&logo=c&logoColor=111827) ![Platform](https://img.shields.io/badge/Platform-Linux-FCC624?style=flat-square&logo=linux&logoColor=111827) ![Build](https://img.shields.io/badge/Build-GCC_%2B_Make-58A6FF?style=flat-square&logo=gnu&logoColor=white)
-
-[Source code](https://github.com/obayehab/namespace-hello-tool-c) · [Build](#setup-build-and-run) · [How it works](#how-it-works)
-
-</div>
-
----
+# Namespace Hello Tool (C)
 
 A Linux System Programming project that demonstrates process isolation with Linux namespaces using the `clone()` system call.
 
@@ -51,19 +39,6 @@ namespace-hello-tool-c/
 ```
 
 ## How it works
-
-The program follows a small parent/child process flow:
-
-```mermaid
-flowchart TD
-    A[main.c - check root permissions] --> B[ui.c - show menu]
-    B --> C[namespace.c - allocate child stack]
-    C --> D[clone with namespace flags]
-    D --> E[Child - optional hostname change]
-    E --> F[Print PID and namespace IDs]
-    F --> G[Parent - waitpid and report status]
-```
-
 
 1. `main.c` checks that the program is running with root privileges.
 2. `ui.c` displays the menu and reads the selected option.
